@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trevor and Holley's Boutique</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #000000;
+            --gold: #FFD700;
+            --gold-dim: #B8960C;
+            --gold-deep: #8A6F08;
+            --gold-glow: rgba(255, 215, 0, 0.35);
+            --gold-glow-strong: rgba(255, 215, 0, 0.6);
+            --card-bg: #0A0A0A;
+            --card-bg-selected: #141002;
+            --view-transition: 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--black);
+            background-image:
+                linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.82)),
+                url('Unknown.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: var(--gold);
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            min-height: 100vh;
+            padding-bottom: 120px; /* room for fixed summary bar */
+            overflow-x: hidden;
+        }
+
+        /* Hide the fixed chrome (summary bar + cart FAB) on checkout / thank-you views */
+        body.hide-chrome .summary-bar,
+        body.hide-chrome .cart-fab {
+            display: none;
+        }
+
+        /* ---------- View switching ---------- */
+
+        .view {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity var(--view-transition), transform var(--view-transition);
+        }
+
+        .view.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ---------- Masthead / Title ---------- */
+
+        .masthead {
+            text-align: center;
+            padding: 70px 20px 30px;
+        }
+
+        .masthead h1 {
+            font-family: 'Cinzel', 'Times New Roman', serif;
+            font-weight: 900;
+            font-size: clamp(3rem, 9vw, 6.5rem);
+            letter-spacing: 0.08em;
+            line-height: 1.1;
+            text-transform: uppercase;
+
+            /* Metallic gold via gradient + background-clip */
+            background: linear-gradient(
+                180deg,
+                #FFF3B0 0%,
+                #FFD700 28%,
+                #B8860B 52%,
+                #FFD700 70%,
+                #FFF6C9 88%,
+                #9A7B0A 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: var(--gold); /* fallback */
+
+            /* Embossed / luxurious shadow stack */
+            filter: drop-shadow(0 2px 0 rgba(138, 111, 8, 0.85))
+                    drop-shadow(0 4px 12px var(--gold-glow))
+                    drop-shadow(0 0 28px var(--gold-glow));
+        }
+
+        .masthead .tagline {
+            margin-top: 18px;
+            font-size: clamp(1rem, 2.4vw, 1.35rem);
+            font-style: italic;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--gold);
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .divider {
+            width: min(320px, 60%);
+            height: 1px;
+            margin: 34px auto 0;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        /* ---------- Product Grid ---------- */
+
+        .collection {
+            max-width: 1200px;
+            margin: 50px auto 0;
+            padding: 0 24px;
+        }
+
+        .collection-label {
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 36px;
+            text-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 28px;
+        }
+
+        /* ---------- Product Card ---------- */
+
+        .card {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--gold-deep);
+            border-radius: 10px;
+            padding: 16px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition:
+                transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.35s ease,
+                box-shadow 0.35s ease,
+                background-color 0.35s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 18px var(--gold-glow);
+        }
+
+        .card:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        /* Placeholder image area — fixed aspect ratio */
+        .card .image {
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            border-radius: 6px;
+            border: 1px solid var(--gold-deep);
+            background:
+                linear-gradient(135deg, rgba(255, 215, 0, 0.06) 0%, rgba(0,0,0,0) 50%, rgba(255, 215, 0, 0.05) 100%),
+                #050505;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .card:hover .image {
+            border-color: var(--gold);
+            box-shadow: inset 0 0 24px var(--gold-glow);
+        }
+
+        .card .image svg {
+            width: 42%;
+            height: 42%;
+            opacity: 0.75;
+            filter: drop-shadow(0 0 8px var(--gold-glow));
+        }
+
+        .card .name {
+            margin-top: 16px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--gold);
+            text-align: center;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.25);
+        }
+
+        .card .price {
+            margin-top: 8px;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--gold);
+            text-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .card .badge {
+            position: absolute;
+            top: 26px;
+            right: 26px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--black);
+            background: var(--gold);
+            box-shadow: 0 0 14px var(--gold-glow-strong);
+            opacity: 0;
+            transform: scale(0.5);
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        /* ---------- Selected State ---------- */
+
+        .card.selected {
+            border-color: var(--gold);
+            background: var(--card-bg-selected);
+            transform: scale(1.04);
+            box-shadow:
+                0 0 0 1px var(--gold),
+                0 0 22px var(--gold-glow-strong),
+                0 0 55px var(--gold-glow),
+                0 14px 34px rgba(0, 0, 0, 0.9);
+        }
+
+        .card.selected .image {
+            border-color: var(--gold);
+            box-shadow: inset 0 0 30px var(--gold-glow);
+        }
+
+        .card.selected .name,
+        .card.selected .price {
+            text-shadow: 0 0 14px var(--gold-glow-strong);
+        }
+
+        .card.selected .badge {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .card.selected:hover {
+            transform: scale(1.04) translateY(-4px);
+        }
+
+        /* ---------- Summary Bar ---------- */
+
+        .summary-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 50;
+            background: linear-gradient(180deg, rgba(10, 10, 10, 0.92), #000000);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--gold-deep);
+            box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.9), 0 -1px 18px var(--gold-glow);
+        }
+
+        .summary-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .summary-text {
+            justify-self: start;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gold);
+            text-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .summary-text .count {
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        .summary-total {
+            justify-self: center;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.04em;
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .summary-clear {
+            justify-self: end;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--black);
+            background: var(--gold);
+            border: 1px solid var(--gold);
+            border-radius: 999px;
+            padding: 10px 24px;
+            cursor: pointer;
+            box-shadow: 0 0 14px var(--gold-glow);
+            transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+        }
+
+        .summary-clear:hover {
+            background: transparent;
+            color: var(--gold);
+            box-shadow: 0 0 22px var(--gold-glow-strong);
+            transform: translateY(-2px);
+        }
+
+        .summary-clear:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ---------- dot. brand mark (footer) ---------- */
+
+        .dot-footer {
+            text-align: center;
+            padding: 50px 20px 28px;
+        }
+
+        .dot-footer a {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            text-decoration: none;
+            display: inline-block;
+            text-shadow: 0 0 14px var(--gold-glow);
+            transition: color 0.3s ease, text-shadow 0.3s ease, letter-spacing 0.3s ease, transform 0.3s ease;
+        }
+
+        .dot-footer a:hover {
+            color: #FFF3B0;
+            letter-spacing: 0.38em;
+            transform: scale(1.06);
+            text-shadow: 0 0 22px var(--gold-glow-strong), 0 0 44px var(--gold-glow);
+        }
+
+        .dot-footer a:focus-visible {
+            outline: 1px solid var(--gold);
+            outline-offset: 6px;
+            border-radius: 2px;
+        }
+
+        /* ---------- Fixed cart button ---------- */
+
+        .cart-fab {
+            position: fixed;
+            right: 26px;
+            bottom: 90px;
+            z-index: 60;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            background: linear-gradient(160deg, #141002, #000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 0 18px var(--gold-glow), 0 6px 20px rgba(0,0,0,0.8);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+
+        .cart-fab:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 26px var(--gold-glow-strong), 0 8px 26px rgba(0,0,0,0.9);
+        }
+
+        .cart-fab:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        .cart-fab svg {
+            width: 26px;
+            height: 26px;
+            stroke: var(--gold);
+            filter: drop-shadow(0 0 6px var(--gold-glow));
+        }
+
+        .cart-fab .cart-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: var(--gold);
+            color: var(--black);
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 12px var(--gold-glow-strong);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .cart-fab .cart-badge.empty {
+            transform: scale(0);
+        }
+
+        /* ---------- Cart View ---------- */
+
+        .cart-view {
+            max-width: 860px;
+            margin: 40px auto 0;
+            padding: 0 24px 80px;
+        }
+
+        .cart-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .cart-header h2 {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: clamp(2rem, 6vw, 3.2rem);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #FFF3B0 0%, #FFD700 40%, #B8860B 70%, #FFD700 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px var(--gold-glow));
+        }
+
+        .cart-header .sub {
+            margin-top: 12px;
+            font-style: italic;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            color: var(--gold);
+            text-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        /* ---------- Cart preview image ---------- */
+
+        .cart-preview {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 36px;
+            min-height: 200px;
+        }
+
+        .cart-preview .preview-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cart-preview .preview-frame {
+            width: 100%;
+            max-width: 260px;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            border: 1px solid var(--gold-deep);
+            background:
+                linear-gradient(135deg, rgba(255, 215, 0, 0.06) 0%, rgba(0,0,0,0) 50%, rgba(255, 215, 0, 0.05) 100%),
+                #050505;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.12);
+            transition: box-shadow 0.4s ease, border-color 0.4s ease;
+        }
+
+        .cart-preview .preview-frame:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 30px var(--gold-glow);
+        }
+
+        .cart-preview .preview-frame svg {
+            width: 50%;
+            height: 50%;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 10px var(--gold-glow));
+        }
+
+        .cart-preview .preview-frame.empty {
+            border-style: dashed;
+            box-shadow: none;
+            opacity: 0.5;
+        }
+
+        .cart-preview .preview-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            text-align: center;
+            color: var(--gold-dim);
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+        }
+
+        .cart-preview .preview-label.active {
+            color: var(--gold);
+            text-shadow: 0 0 8px var(--gold-glow);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: transparent;
+            border: 1px solid var(--gold-deep);
+            border-radius: 999px;
+            padding: 10px 22px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+        }
+
+        .back-btn:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 16px var(--gold-glow);
+            transform: translateX(-4px);
+        }
+
+        .back-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--gold);
+        }
+
+        /* Empty cart state */
+        .cart-empty {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .cart-empty .icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            opacity: 0.6;
+        }
+
+        .cart-empty .icon svg {
+            width: 100%;
+            height: 100%;
+            stroke: var(--gold);
+            filter: drop-shadow(0 0 10px var(--gold-glow));
+        }
+
+        .cart-empty p {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.1em;
+            color: var(--gold);
+            text-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .cart-empty .hint {
+            margin-top: 12px;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1rem;
+            letter-spacing: 0.08em;
+            color: var(--gold-dim);
+        }
+
+        /* Cart item list */
+        .cart-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: var(--card-bg);
+            border: 1px solid var(--gold-deep);
+            border-radius: 10px;
+            padding: 16px 20px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+            animation: cartItemIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes cartItemIn {
+            from { opacity: 0; transform: translateX(-16px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .cart-item.removing {
+            opacity: 0;
+            transform: translateX(20px);
+            border-color: transparent;
+        }
+
+        .cart-item:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 16px var(--gold-glow);
+        }
+
+        .cart-item .thumb {
+            flex-shrink: 0;
+            width: 64px;
+            height: 64px;
+            border-radius: 8px;
+            border: 1px solid var(--gold-deep);
+            background:
+                linear-gradient(135deg, rgba(255, 215, 0, 0.08) 0%, rgba(0,0,0,0) 50%, rgba(255, 215, 0, 0.06) 100%),
+                #050505;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-item .thumb svg {
+            width: 55%;
+            height: 55%;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 6px var(--gold-glow));
+        }
+
+        .cart-item .info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cart-item .info .item-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--gold);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cart-item .info .item-price {
+            margin-top: 4px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 8px var(--gold-glow);
+        }
+
+        .cart-item .remove-btn {
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--gold-deep);
+            background: transparent;
+            color: var(--gold);
+            font-size: 1.3rem;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+        }
+
+        .cart-item .remove-btn:hover {
+            border-color: var(--gold);
+            background: var(--gold);
+            color: var(--black);
+            box-shadow: 0 0 16px var(--gold-glow-strong);
+            transform: rotate(90deg);
+        }
+
+        .cart-item .remove-btn:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        /* Cart totals */
+        .cart-totals {
+            margin-top: 36px;
+            padding: 28px 24px;
+            background: linear-gradient(160deg, rgba(20, 16, 2, 0.6), #000);
+            border: 1px solid var(--gold-deep);
+            border-radius: 12px;
+            box-shadow: inset 0 0 30px rgba(255, 215, 0, 0.05);
+        }
+
+        .cart-totals .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.15rem;
+            letter-spacing: 0.04em;
+            color: var(--gold);
+        }
+
+        .cart-totals .row .label {
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+        }
+
+        .cart-totals .row.grand {
+            margin-top: 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--gold-deep);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .cart-totals .row.grand .label {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .cart-totals .row.grand .value {
+            text-shadow: 0 0 14px var(--gold-glow-strong);
+        }
+
+        /* Checkout button */
+        .checkout-btn {
+            display: block;
+            width: 100%;
+            margin-top: 28px;
+            padding: 18px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--black);
+            background: linear-gradient(180deg, #FFF3B0 0%, #FFD700 40%, #D4A800 100%);
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 0 24px var(--gold-glow-strong), 0 8px 24px rgba(0,0,0,0.7);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, filter 0.3s ease;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 0 36px var(--gold-glow-strong), 0 12px 32px rgba(0,0,0,0.8);
+            filter: brightness(1.1);
+        }
+
+        .checkout-btn:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .checkout-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .checkout-btn:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 4px;
+        }
+
+        /* ---------- Checkout View ---------- */
+
+        .checkout-view {
+            max-width: 640px;
+            margin: 40px auto 0;
+            padding: 0 24px 80px;
+        }
+
+        .checkout-header {
+            text-align: center;
+            margin-bottom: 34px;
+        }
+
+        .checkout-header h2 {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: clamp(2rem, 6vw, 3rem);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #FFF3B0 0%, #FFD700 40%, #B8860B 70%, #FFD700 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px var(--gold-glow));
+        }
+
+        .checkout-header .sub {
+            margin-top: 12px;
+            font-style: italic;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            color: var(--gold);
+            text-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        /* Order summary (shared by checkout + thanks) */
+        .order-summary {
+            background: var(--card-bg);
+            border: 1px solid var(--gold-deep);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+        }
+
+        .order-summary .os-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 16px;
+            text-shadow: 0 0 8px var(--gold-glow);
+        }
+
+        .order-summary ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .order-summary .os-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05rem;
+            color: var(--gold);
+        }
+
+        .order-summary .os-item .os-thumb {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            border: 1px solid var(--gold-deep);
+            background: #050505;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .order-summary .os-item .os-thumb svg {
+            width: 55%;
+            height: 55%;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 5px var(--gold-glow));
+        }
+
+        .order-summary .os-item .os-name {
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .order-summary .os-item .os-price {
+            font-weight: 700;
+            text-shadow: 0 0 6px var(--gold-glow);
+        }
+
+        .order-summary .os-totals {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--gold-deep);
+        }
+
+        .order-summary .os-totals .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 1.1rem;
+            color: var(--gold);
+        }
+
+        .order-summary .os-totals .row .label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .order-summary .os-totals .row.grand {
+            margin-top: 8px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .order-summary .os-totals .row.grand .value {
+            text-shadow: 0 0 14px var(--gold-glow-strong);
+        }
+
+        /* Provider selection */
+        .provider-section .ps-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 16px;
+            text-shadow: 0 0 8px var(--gold-glow);
+        }
+
+        .provider-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .provider-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            text-align: left;
+            background: var(--card-bg);
+            border: 1px solid var(--gold-deep);
+            border-radius: 10px;
+            padding: 16px 20px;
+            cursor: pointer;
+            color: var(--gold);
+            font-family: inherit;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .provider-item:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 16px var(--gold-glow);
+            transform: translateX(4px);
+        }
+
+        .provider-item:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        .provider-item.active {
+            border-color: var(--gold);
+            background: var(--card-bg-selected);
+            box-shadow: 0 0 0 1px var(--gold), 0 0 20px var(--gold-glow);
+        }
+
+        .provider-logo {
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #FFD700, #003087);
+            color: #fff;
+            border: 1px solid var(--gold);
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .provider-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .provider-name {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 0.05em;
+        }
+
+        .provider-desc {
+            margin-top: 4px;
+            font-style: italic;
+            font-size: 0.95rem;
+            color: var(--gold-dim);
+            letter-spacing: 0.03em;
+        }
+
+        .provider-radio {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .provider-item.active .provider-radio {
+            background: var(--gold);
+            box-shadow: 0 0 10px var(--gold-glow-strong);
+        }
+
+        /* ---------- Error banner ---------- */
+        .checkout-error {
+            display: none;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 16px 20px;
+            border: 1px solid #8A2B2B;
+            border-radius: 10px;
+            background: rgba(60, 10, 10, 0.35);
+            color: #FFC2C2;
+            font-size: 1.05rem;
+            letter-spacing: 0.03em;
+        }
+
+        .checkout-error.visible {
+            display: flex;
+        }
+
+        .checkout-error .err-icon {
+            flex-shrink: 0;
+            font-size: 1.2rem;
+            line-height: 1.3;
+        }
+
+        /* ---------- PayPal button container ---------- */
+        .paypal-btn-wrap {
+            margin-top: 24px;
+        }
+
+        .paypal-btn-wrap .pp-fallback {
+            width: 100%;
+            margin-top: 14px;
+        }
+
+        .checkout-note {
+            margin-top: 18px;
+            text-align: center;
+            font-style: italic;
+            font-size: 0.95rem;
+            letter-spacing: 0.05em;
+            color: var(--gold-dim);
+        }
+
+        /* ---------- Payer PayPal email field ---------- */
+        .payer-field {
+            margin-top: 26px;
+        }
+
+        .payer-input-wrap {
+            position: relative;
+            margin-top: 14px;
+        }
+
+        .payer-input {
+            width: 100%;
+            padding: 16px 18px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.04em;
+            color: var(--gold);
+            background: var(--card-bg);
+            border: 1px solid var(--gold-deep);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .payer-input::placeholder {
+            color: var(--gold-deep);
+            font-style: italic;
+        }
+
+        .payer-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 16px var(--gold-glow);
+        }
+
+        .payer-input.invalid {
+            border-color: #8A2B2B;
+            box-shadow: 0 0 14px rgba(138, 43, 43, 0.5);
+        }
+
+        .payer-hint {
+            margin-top: 10px;
+            font-style: italic;
+            font-size: 0.95rem;
+            letter-spacing: 0.03em;
+            color: var(--gold-dim);
+            transition: color 0.25s ease;
+        }
+
+        .payer-hint.error {
+            color: #FFC2C2;
+        }
+
+        /* ---------- Thanks / confirmation view ---------- */
+        .thanks-view {
+            max-width: 640px;
+            margin: 40px auto 0;
+            padding: 0 24px 80px;
+            text-align: center;
+        }
+
+        .thanks-check {
+            width: 96px;
+            height: 96px;
+            margin: 30px auto 28px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            background: linear-gradient(160deg, #141002, #000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 26px var(--gold-glow-strong), 0 0 60px var(--gold-glow);
+            animation: thanksPop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .thanks-check svg {
+            width: 48px;
+            height: 48px;
+            stroke: var(--gold);
+            filter: drop-shadow(0 0 8px var(--gold-glow-strong));
+        }
+
+        @keyframes thanksPop {
+            from { opacity: 0; transform: scale(0.6); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .thanks-view h2 {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: clamp(2rem, 6vw, 3rem);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #FFF3B0 0%, #FFD700 40%, #B8860B 70%, #FFD700 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px var(--gold-glow));
+        }
+
+        .thanks-view .thanks-msg {
+            margin: 16px auto 0;
+            max-width: 460px;
+            font-style: italic;
+            font-size: 1.15rem;
+            letter-spacing: 0.04em;
+            color: var(--gold);
+            text-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .thanks-view .order-ref {
+            margin-top: 10px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold-dim);
+        }
+
+        .thanks-view .order-summary {
+            text-align: left;
+            margin-top: 34px;
+        }
+
+        .thanks-return {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 16px 34px;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--black);
+            background: linear-gradient(180deg, #FFF3B0 0%, #FFD700 40%, #D4A800 100%);
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 0 24px var(--gold-glow-strong), 0 8px 24px rgba(0,0,0,0.7);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, filter 0.3s ease;
+        }
+
+        .thanks-return:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 36px var(--gold-glow-strong);
+            filter: brightness(1.1);
+        }
+
+        /* ---------- Confirm overlay (kept for graceful fallback) ---------- */
+        .confirm-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            padding: 24px;
+        }
+
+        .confirm-overlay.visible {
+            display: flex;
+        }
+
+        .confirm-card {
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            background: linear-gradient(160deg, #100c02, #000);
+            border: 1px solid var(--gold);
+            border-radius: 16px;
+            padding: 48px 36px;
+            box-shadow: 0 0 40px var(--gold-glow-strong), 0 0 90px var(--gold-glow);
+            animation: thanksPop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .confirm-card .confirm-check {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 22px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 22px var(--gold-glow-strong);
+        }
+
+        .confirm-card .confirm-check svg {
+            width: 44px;
+            height: 44px;
+            stroke: var(--gold);
+            filter: drop-shadow(0 0 8px var(--gold-glow-strong));
+        }
+
+        .confirm-card h3 {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #FFF3B0 0%, #FFD700 40%, #B8860B 70%, #FFD700 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px var(--gold-glow));
+        }
+
+        .confirm-card .order-detail {
+            margin-top: 14px;
+            font-style: italic;
+            letter-spacing: 0.05em;
+            color: var(--gold);
+            font-size: 1.15rem;
+        }
+
+        .confirm-card .order-detail .amount {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-style: normal;
+            font-size: 1.5rem;
+            text-shadow: 0 0 14px var(--gold-glow-strong);
+        }
+
+        .confirm-card .confirm-return {
+            margin-top: 28px;
+            padding: 14px 30px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--black);
+            background: linear-gradient(180deg, #FFF3B0 0%, #FFD700 40%, #D4A800 100%);
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 0 18px var(--gold-glow-strong);
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+
+        .confirm-card .confirm-return:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        /* ---------- Pulse animation ---------- */
+        @keyframes pulseGlow {
+            0%   { text-shadow: 0 0 10px var(--gold-glow); }
+            50%  { text-shadow: 0 0 22px var(--gold-glow-strong), 0 0 40px var(--gold-glow); }
+            100% { text-shadow: 0 0 10px var(--gold-glow); }
+        }
+
+        .summary-text.pulse {
+            animation: pulseGlow 0.9s ease;
+        }
+
+        /* ---------- Top-right Tattoos nav button ---------- */
+        .tattoos-btn {
+            position: fixed;
+            top: 22px;
+            right: 26px;
+            z-index: 60;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: linear-gradient(160deg, #141002, #000);
+            border: 1px solid var(--gold-deep);
+            border-radius: 999px;
+            padding: 10px 18px;
+            text-decoration: none;
+            box-shadow: 0 0 14px var(--gold-glow), 0 4px 16px rgba(0,0,0,0.8);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease, transform 0.25s ease;
+        }
+
+        .tattoos-btn svg {
+            width: 17px;
+            height: 17px;
+            stroke: var(--gold);
+            filter: drop-shadow(0 0 5px var(--gold-glow));
+        }
+
+        .tattoos-btn:hover {
+            color: #FFF3B0;
+            border-color: var(--gold);
+            box-shadow: 0 0 22px var(--gold-glow-strong), 0 6px 20px rgba(0,0,0,0.9);
+            transform: translateY(-2px);
+        }
+
+        .tattoos-btn:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 560px) {
+            .summary-inner {
+                justify-content: center;
+                text-align: center;
+            }
+            .cart-fab {
+                right: 18px;
+                bottom: 84px;
+                width: 54px;
+                height: 54px;
+            }
+            .tattoos-btn {
+                top: 14px;
+                right: 14px;
+                padding: 8px 14px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a class="tattoos-btn" href="tattoos.html" aria-label="Tattoo pricing menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2 C12 2 5 8 5 13.5 C5 17.6 8.1 20.5 12 20.5 C15.9 20.5 19 17.6 19 13.5 C19 8 12 2 12 2 Z"/>
+            <path d="M12 20.5 L12 22.5"/>
+        </svg>
+        Tattoos
+    </a>
+    <main id="boutiqueView" class="view active">
+        <header class="masthead">
+            <h1>Trevor & Holley's<br>Boutique</h1>
+            <p class="tagline">Unique · Timeless · Beautiful</p>
+            <div class="divider"></div>
+        </header>
+
+        <section class="collection">
+            <p class="collection-label">The Collection</p>
+            <div class="grid" id="grid" role="list" aria-label="Available pieces"></div>
+        </section>
+
+        <footer class="dot-footer">
+            <a href="https://dot.cards/tattooisttrev?e=ZGV2aWNILWhqbWxkeG9xbnlpbnJ6eWFmM2xsNWY0bW4tYy1i" target="_blank" rel="noopener noreferrer" aria-label="Contact us">Contact us</a>
+        </footer>
+    </main>
+
+    <main id="cartView" class="view">
+        <div class="cart-view">
+            <button class="back-btn" id="backBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6 L9 12 L15 18"/></svg>
+                Return to Boutique
+            </button>
+            <div class="cart-header">
+                <h2>Your Selection</h2>
+                <p class="sub">Review · Refine · Acquire</p>
+            </div>
+            <div class="cart-preview" id="cartPreview"></div>
+            <div id="cartContent"></div>
+        </div>
+    </main>
+
+    <main id="checkoutView" class="view">
+        <div class="checkout-view">
+            <button class="back-btn" id="checkoutBackBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6 L9 12 L15 18"/></svg>
+                Return to Selection
+            </button>
+            <div class="checkout-header">
+                <h2>Checkout</h2>
+                <p class="sub">Select Your Payment Method</p>
+            </div>
+            <div class="checkout-error" id="checkoutError" role="alert">
+                <span class="err-icon" aria-hidden="true">&#9888;</span>
+                <span id="checkoutErrorMsg"></span>
+            </div>
+            <div class="order-summary" id="checkoutSummary"></div>
+            <div class="provider-section">
+                <p class="ps-title">Payment Provider</p>
+                <div class="provider-list" id="providerList" role="radiogroup" aria-label="Payment provider"></div>
+                <div class="payer-field">
+                    <p class="ps-title">Your PayPal Account</p>
+                    <div class="payer-input-wrap">
+                        <input type="email" id="payerEmail" class="payer-input" placeholder="you@example.com" autocomplete="email" spellcheck="false" aria-label="Your PayPal email address">
+                    </div>
+                    <p class="payer-hint" id="payerHint">Enter the PayPal account you'll be paying from.</p>
+                </div>
+                <button class="checkout-btn" id="payBtn" disabled>Pay with PayPal</button>
+                <div class="paypal-btn-wrap" id="paypalBtnWrap"></div>
+                <p class="checkout-note" id="ppNote">You'll be securely redirected to PayPal to complete your purchase.</p>
+            </div>
+        </div>
+    </main>
+
+    <main id="thanksView" class="view">
+        <div class="thanks-view">
+            <div class="thanks-check">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 L10 18.5 L20 6.5"/></svg>
+            </div>
+            <h2>Thank You</h2>
+            <p class="thanks-msg">Your payment was completed successfully. Your pieces are being prepared for presentation.</p>
+            <p class="order-ref" id="thanksRef"></p>
+            <div class="order-summary" id="thanksSummary"></div>
+            <button class="thanks-return" id="thanksReturnBtn">Return to Boutique</button>
+        </div>
+    </main>
+
+    <div class="summary-bar" id="summaryBar">
+        <div class="summary-inner">
+            <div class="summary-text" id="summaryText">
+                <span class="count" id="count">0</span> &middot; <span id="summaryNames">no items</span>
+            </div>
+            <div class="summary-total" id="summaryTotal">$0.00</div>
+            <button class="summary-clear" id="clearBtn" disabled>Clear Selection</button>
+        </div>
+    </div>
+
+    <button class="cart-fab" id="cartFab" aria-label="View your selection">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 9 H17.5 L19 20 H5 Z M9 9 C9 4.5 15 4.5 15 9"/>
+        </svg>
+        <span class="cart-badge empty" id="cartBadge">0</span>
+    </button>
+
+    <div class="confirm-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="confirm-card">
+            <div class="confirm-check">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 L10 18.5 L20 6.5"/></svg>
+            </div>
+            <h3 id="confirmTitle">Order Confirmed</h3>
+            <p class="order-detail">Payment received &mdash; <span class="amount" id="confirmAmount">$0.00</span></p>
+            <button class="confirm-return" id="confirmReturnBtn">Return to Boutique</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  PAYPAL CONFIGURATION — edit only this block
+        // ============================================================
+
+        // >>> RECIPIENT MERCHANT ACCOUNT <<<
+        // All customer payments are directed to this PayPal account.
+        // Replace the placeholder with the designated receiving email
+        // before going live. When set (a valid email), checkout uses
+        // PayPal's hosted classic flow (customer logs in / pays, funds
+        // land here). Leave as "" to fall back to the Client ID flow
+        // or the local demo simulation.
+        const PAYPAL_MERCHANT_EMAIL = "";   // e.g. "receiving-account@paypal.com"
+
+        // Paste your PayPal Client ID here (sandbox "sb..." or live).
+        // Only needed if PAYPAL_MERCHANT_EMAIL is left empty.
+        const PAYPAL_CLIENT_ID = "";
+
+        const PAYPAL_CURRENCY  = "USD";
+        const PAYPAL_INTENT    = "CAPTURE";
+
+        // ---------- Product data ----------
+        const PRODUCTS = [
+            { name: "Silk Scarf",       price: 20,  icon: "ribbon" },
+            { name: "Noir Leather Wallet",    price: 20,  icon: "wallet" },
+            { name: "Gilded Perfume Flacon",  price: 15,  icon: "flacon" },
+            { name: "Obsidian Signet Ring",   price: 50,  icon: "ring" },
+            { name: "Trench Coat",     price: 100,  icon: "coat" },
+            { name: "Gloves",    price: 35,  icon: "gloves" },
+            { name: "Monogram Tote",    price: 30,  icon: "tote" },
+            { name: "Midnight Watch",   price: 200, icon: "watch" },
+            { name: "Ivory Hat",        price: 45,  icon: "hat" },
+            { name: "Candlelit Parfum Set",   price: 80,  icon: "flacon" },
+            { name: "Shirt",          price: 15,  icon: "cane" },
+            { name: "Pocket Mirror",   price: 40,  icon: "mirror" }
+        ];
+
+        const ICONS = {
+            ribbon: '<path d="M22 14 L42 14 L48 24 L42 34 L22 34 L16 24 Z M26 34 L22 66 M38 34 L42 66"/>',
+            wallet: '<path d="M12 24 H52 V56 H12 Z M12 24 V18 H40 M42 40 H52"/><circle cx="46" cy="40" r="1.5"/>',
+            flacon: '<path d="M26 8 H38 M28 8 V20 C38 24 44 32 44 44 V62 C44 66 42 68 38 68 H26 C22 68 20 66 20 62 V44 C20 32 26 24 36 20 M28 8 V20"/>',
+            ring: '<circle cx="32" cy="50" r="13"/><path d="M26 28 L32 18 L38 28 L32 36 Z M26 28 H38"/>',
+            coat: '<path d="M24 12 L32 20 L40 12 L50 20 L44 30 V68 H20 V30 L14 20 Z M32 20 V68 M20 40 H26 M38 40 H44"/>',
+            gloves: '<path d="M24 62 V34 L20 26 C18 22 22 20 24 24 L28 30 V18 C28 14 32 14 32 18 V28 L34 20 C34 16 38 16 38 20 V30 L40 24 C40 20 44 20 44 24 V46 C44 56 38 62 32 62 Z"/>',
+            tote: '<path d="M18 32 H46 L42 68 H22 Z M24 32 C24 18 40 18 40 32"/>',
+            watch: '<circle cx="32" cy="44" r="14"/><path d="M32 36 V44 L38 48 M27 31 L25 18 H39 L37 31 M27 57 L25 70 H39 L37 57"/>',
+            hat: '<path d="M16 44 C16 28 24 18 32 18 C40 18 48 28 48 44 Z M10 48 H54 V54 H10 Z M40 18 L48 6"/>',
+            cane: '<path d="M44 12 C52 14 52 26 44 28 L24 68 M44 12 C40 12 38 14 37 16"/>',
+            mirror: '<path d="M32 12 C20 12 16 24 16 32 C16 44 32 60 32 60 C32 60 48 44 48 32 C48 24 44 12 32 12 Z M28 60 L36 60 L34 72 L30 72 Z"/>'
+        };
+
+        const svg = (key, viewBox = "0 0 64 80") =>
+            `<svg viewBox="${viewBox}" fill="none" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[key] || ICONS.tote}</svg>`;
+
+        const fmt = (n) =>
+            n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+        // ---------- DOM refs ----------
+        const grid          = document.getElementById("grid");
+        const countEl       = document.getElementById("count");
+        const namesEl       = document.getElementById("summaryNames");
+        const totalEl       = document.getElementById("summaryTotal");
+        const clearBtn      = document.getElementById("clearBtn");
+        const summaryText   = document.getElementById("summaryText");
+        const cartFab       = document.getElementById("cartFab");
+        const cartBadge     = document.getElementById("cartBadge");
+        const cartView      = document.getElementById("cartView");
+        const boutiqueView  = document.getElementById("boutiqueView");
+        const cartContent   = document.getElementById("cartContent");
+        const backBtn       = document.getElementById("backBtn");
+        const confirmOverlay = document.getElementById("confirmOverlay");
+        const confirmAmount = document.getElementById("confirmAmount");
+        const confirmReturnBtn = document.getElementById("confirmReturnBtn");
+        const cartPreview    = document.getElementById("cartPreview");
+        const checkoutView   = document.getElementById("checkoutView");
+        const thanksView     = document.getElementById("thanksView");
+        const checkoutSummary = document.getElementById("checkoutSummary");
+        const providerList   = document.getElementById("providerList");
+        const payBtn         = document.getElementById("payBtn");
+        const paypalBtnWrap  = document.getElementById("paypalBtnWrap");
+        const ppNote         = document.getElementById("ppNote");
+        const checkoutError  = document.getElementById("checkoutError");
+        const checkoutErrorMsg = document.getElementById("checkoutErrorMsg");
+        const checkoutBackBtn  = document.getElementById("checkoutBackBtn");
+        const thanksRef      = document.getElementById("thanksRef");
+        const thanksSummary  = document.getElementById("thanksSummary");
+        const thanksReturnBtn = document.getElementById("thanksReturnBtn");
+        const payerEmail     = document.getElementById("payerEmail");
+        const payerHint      = document.getElementById("payerHint");
+
+        const selected = new Set();
+        let currentView = "boutique";
+        let payerEmailValue = ""; // payer's own PayPal email, entered at checkout
+
+        // The four switchable views, keyed by name.
+        const VIEWS = {
+            boutique: boutiqueView,
+            cart: cartView,
+            checkout: checkoutView,
+            thanks: thanksView
+        };
+
+        // ---------- View switching ----------
+        function switchView(target) {
+            if (currentView === target) return;
+            const leaving = VIEWS[currentView];
+            const entering = VIEWS[target];
+            if (!leaving || !entering) return;
+
+            // Fade out current
+            leaving.classList.remove("active");
+
+            // Slight delay to let the exit transition begin before entering
+            setTimeout(() => {
+                entering.classList.add("active");
+                // Force reflow so transition triggers
+                void entering.offsetWidth;
+                window.scrollTo({ top: 0, behavior: "smooth" });
+
+                // Render content when entering a view
+                if (target === "cart") {
+                    renderCartPreview();
+                    renderCart();
+                } else if (target === "checkout") {
+                    renderCheckout();
+                }
+            }, 120);
+
+            // Hide fixed chrome (summary bar + cart FAB) on checkout / thank-you
+            document.body.classList.toggle("hide-chrome", target === "checkout" || target === "thanks");
+
+            currentView = target;
+        }
+
+        // ---------- Build boutique cards ----------
+        PRODUCTS.forEach((p, i) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.setAttribute("role", "listitem");
+            card.setAttribute("tabindex", "0");
+            card.setAttribute("aria-pressed", "false");
+            card.dataset.index = i;
+            card.innerHTML = `
+                <div class="image">${svg(p.icon)}</div>
+                <div class="badge" aria-hidden="true">&#10003;</div>
+                <h2 class="name">${p.name}</h2>
+                <p class="price">${fmt(p.price)}</p>
+            `;
+
+            const toggle = () => {
+                if (selected.has(i)) {
+                    selected.delete(i);
+                    card.classList.remove("selected");
+                    card.setAttribute("aria-pressed", "false");
+                } else {
+                    selected.add(i);
+                    card.classList.add("selected");
+                    card.setAttribute("aria-pressed", "true");
+                }
+                updateSummary();
+            };
+
+            card.addEventListener("click", toggle);
+            card.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggle();
+                }
+            });
+
+            grid.appendChild(card);
+        });
+
+        // ---------- Update summary bar + cart badge ----------
+        function updateSummary() {
+            const n = selected.size;
+            const total = [...selected].reduce((sum, i) => sum + PRODUCTS[i].price, 0);
+
+            countEl.textContent = n;
+            namesEl.textContent = n === 0 ? "no items" : n === 1 ? PRODUCTS[[...selected][0]].name : `${n} of ${PRODUCTS.length} pieces`;
+            totalEl.textContent = fmt(total);
+            clearBtn.disabled = n === 0;
+
+            // Cart badge
+            cartBadge.textContent = n;
+            cartBadge.classList.toggle("empty", n === 0);
+
+            // Retrigger pulse animation
+            summaryText.classList.remove("pulse");
+            void summaryText.offsetWidth;
+            summaryText.classList.add("pulse");
+
+            // If cart view is active, re-render cart list + preview
+            if (currentView === "cart") {
+                renderCartPreview();
+                renderCart();
+            }
+        }
+
+        // ---------- Render cart preview (last selected item) ----------
+        function renderCartPreview() {
+            const items = [...selected];
+
+            if (items.length === 0) {
+                cartPreview.innerHTML = `
+                    <div class="preview-wrap">
+                        <div class="preview-frame empty">
+                            ${svg("tote", "0 0 64 80")}
+                        </div>
+                        <p class="preview-label">Select a piece to preview</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Set preserves insertion order → last element is the most recent selection
+            const lastIdx = items[items.length - 1];
+            const p = PRODUCTS[lastIdx];
+
+            cartPreview.innerHTML = `
+                <div class="preview-wrap">
+                    <div class="preview-frame">
+                        ${svg(p.icon, "0 0 64 80")}
+                    </div>
+                    <p class="preview-label active">${p.name}</p>
+                </div>
+            `;
+        }
+
+        // ---------- Render cart view ----------
+        function renderCart() {
+            const items = [...selected];
+
+            if (items.length === 0) {
+                cartContent.innerHTML = `
+                    <div class="cart-empty">
+                        <div class="icon">${svg("tote", "0 0 64 80")}</div>
+                        <p>Your collection awaits</p>
+                        <p class="hint">Select pieces from the boutique to begin your curation.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const total = items.reduce((sum, i) => sum + PRODUCTS[i].price, 0);
+
+            const listHTML = items.map((i, idx) => {
+                const p = PRODUCTS[i];
+                return `
+                    <li class="cart-item" data-index="${i}" style="animation-delay: ${idx * 0.06}s">
+                        <div class="thumb">${svg(p.icon)}</div>
+                        <div class="info">
+                            <p class="item-name">${p.name}</p>
+                            <p class="item-price">${fmt(p.price)}</p>
+                        </div>
+                        <button class="remove-btn" data-remove="${i}" aria-label="Remove ${p.name}" title="Remove">&times;</button>
+                    </li>
+                `;
+            }).join("");
+
+            cartContent.innerHTML = `
+                <ul class="cart-list" role="list">
+                    ${listHTML}
+                </ul>
+                <div class="cart-totals">
+                    <div class="row">
+                        <span class="label">Subtotal</span>
+                        <span class="value">${fmt(total)}</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Shipping</span>
+                        <span class="value">Complimentary</span>
+                    </div>
+                    <div class="row grand">
+                        <span class="label">Total</span>
+                        <span class="value">${fmt(total)}</span>
+                    </div>
+                </div>
+                <button class="checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+            `;
+
+            // Bind remove buttons
+            cartContent.querySelectorAll("[data-remove]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const idx = parseInt(btn.dataset.remove, 10);
+                    const itemEl = btn.closest(".cart-item");
+                    itemEl.classList.add("removing");
+
+                    setTimeout(() => {
+                        selected.delete(idx);
+                        // Also deselect in boutique grid
+                        const gridCard = grid.querySelector(`[data-index="${idx}"]`);
+                        if (gridCard) {
+                            gridCard.classList.remove("selected");
+                            gridCard.setAttribute("aria-pressed", "false");
+                        }
+                        updateSummary();
+                    }, 300);
+                });
+            });
+
+            // Bind checkout → move to the checkout (provider selection) view
+            const checkoutBtn = document.getElementById("checkoutBtn");
+            checkoutBtn.addEventListener("click", () => {
+                snapshotCart();
+                switchView("checkout");
+            });
+        }
+
+        // ============================================================
+        //  CHECKOUT / PAYPAL HOSTED FLOW
+        // ============================================================
+
+        // ---------- Cart snapshot (survives the full-page PayPal redirect) ----------
+        function snapshotCart() {
+            const items = [...selected];
+            const total = items.reduce((sum, i) => sum + PRODUCTS[i].price, 0);
+            try {
+                sessionStorage.setItem("pp_cart", JSON.stringify({
+                    items: items.map(i => ({ index: i, name: PRODUCTS[i].name, price: PRODUCTS[i].price, icon: PRODUCTS[i].icon })),
+                    total: total
+                }));
+            } catch (e) { /* storage unavailable — demo mode still works */ }
+        }
+
+        function readSnapshot() {
+            try {
+                const raw = sessionStorage.getItem("pp_cart");
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
+        function clearSnapshot() {
+            try { sessionStorage.removeItem("pp_cart"); } catch (e) {}
+        }
+
+        // ---------- Shared order-summary renderer ----------
+        function orderSummaryHTML(items, total) {
+            const rows = items.map(it => `
+                <li class="os-item">
+                    <span class="os-thumb">${svg(it.icon)}</span>
+                    <span class="os-name">${it.name}</span>
+                    <span class="os-price">${fmt(it.price)}</span>
+                </li>
+            `).join("");
+            return `
+                <p class="os-title">Order Summary</p>
+                <ul>${rows}</ul>
+                <div class="os-totals">
+                    <div class="row"><span class="label">Subtotal</span><span class="value">${fmt(total)}</span></div>
+                    <div class="row"><span class="label">Shipping</span><span class="value">Complimentary</span></div>
+                    <div class="row grand"><span class="label">Total</span><span class="value">${fmt(total)}</span></div>
+                </div>
+            `;
+        }
+
+        function currentSnapshot() {
+            const snap = readSnapshot();
+            if (snap && snap.items && snap.items.length) return snap;
+            // Fall back to the live selection if no snapshot exists yet
+            const items = [...selected];
+            if (!items.length) return null;
+            return {
+                items: items.map(i => ({ index: i, name: PRODUCTS[i].name, price: PRODUCTS[i].price, icon: PRODUCTS[i].icon })),
+                total: items.reduce((s, i) => s + PRODUCTS[i].price, 0)
+            };
+        }
+
+        // ---------- Checkout view: order summary + provider selection ----------
+        let sdkPromise = null;
+        function loadPaypalSdk() {
+            if (window.paypal && window.paypal.Buttons) return Promise.resolve(window.paypal);
+            if (sdkPromise) return sdkPromise;
+            sdkPromise = new Promise((resolve, reject) => {
+                const url = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL_CLIENT_ID)}&currency=${PAYPAL_CURRENCY}&intent=${PAYPAL_INTENT}&components=buttons`;
+                const script = document.createElement("script");
+                script.src = url;
+                script.async = true;
+                script.onload = () => resolve(window.paypal);
+                script.onerror = () => { sdkPromise = null; reject(new Error("Failed to load the PayPal SDK.")); };
+                document.head.appendChild(script);
+            });
+            return sdkPromise;
+        }
+
+        function showCheckoutError(msg) {
+            checkoutErrorMsg.textContent = msg;
+            checkoutError.classList.add("visible");
+            payBtn.disabled = false;
+            payBtn.textContent = "Pay with PayPal";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function hideCheckoutError() {
+            checkoutError.classList.remove("visible");
+        }
+
+        // ---------- Payer email validation ----------
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        let payerEmailValid = false;
+
+        function updatePayerUI() {
+            const needsPayer = Boolean(PAYPAL_MERCHANT_EMAIL || PAYPAL_CLIENT_ID);
+            const email = payerEmailValue;
+
+            if (!needsPayer) {
+                // Demo mode — no email required
+                payerEmailValid = true;
+            } else {
+                payerEmailValid = EMAIL_RE.test(email);
+                payerEmail.classList.toggle("invalid", email.length > 0 && !payerEmailValid);
+                payerHint.textContent = email.length === 0
+                    ? "Enter the PayPal account you'll be paying from — you'll be asked to log in."
+                    : (payerEmailValid
+                        ? "You'll be redirected to log in to this PayPal account to pay."
+                        : "Please enter a valid email address (e.g. name@example.com).");
+                payerHint.classList.toggle("error", email.length > 0 && !payerEmailValid);
+            }
+
+            const hasItems = currentSnapshot() !== null;
+            payBtn.disabled = !hasItems || !payerEmailValid;
+        }
+
+        function renderCheckout() {
+            hideCheckoutError();
+            const snap = currentSnapshot();
+
+            if (!snap) {
+                checkoutSummary.innerHTML = `<p class="os-title">Your selection is empty</p>`;
+                providerList.innerHTML = "";
+                payerEmail.classList.remove("invalid");
+                payerHint.classList.remove("error");
+                payerHint.textContent = "Return to the boutique and select at least one piece to check out.";
+                ppNote.textContent = "Return to the boutique and select at least one piece to check out.";
+                updatePayerUI();
+                return;
+            }
+
+            checkoutSummary.innerHTML = orderSummaryHTML(snap.items, snap.total);
+
+            // Provider selection UI (PayPal)
+            providerList.innerHTML = `
+                <button type="button" class="provider-item active" role="radio" aria-checked="true" data-provider="paypal">
+                    <span class="provider-logo" aria-hidden="true">PP</span>
+                    <span class="provider-info">
+                        <span class="provider-name">PayPal</span>
+                        <span class="provider-desc">Securely hosted checkout &mdash; card, balance, or one-touch</span>
+                    </span>
+                    <span class="provider-radio" aria-hidden="true"></span>
+                </button>
+            `;
+            providerList.querySelectorAll(".provider-item").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    providerList.querySelectorAll(".provider-item").forEach((b) => {
+                        b.classList.remove("active");
+                        b.setAttribute("aria-checked", "false");
+                    });
+                    btn.classList.add("active");
+                    btn.setAttribute("aria-checked", "true");
+                });
+            });
+
+            // Payer PayPal email input (live validation)
+            payerEmail.value = payerEmailValue;
+            payerEmail.oninput = () => {
+                payerEmailValue = payerEmail.value.trim();
+                updatePayerUI();
+            };
+
+            payBtn.textContent = "Pay with PayPal";
+            ppNote.textContent = (PAYPAL_MERCHANT_EMAIL || PAYPAL_CLIENT_ID)
+                ? "Enter your PayPal email above, then pay — you'll be redirected to PayPal's secure page to log in with your own credentials. Payments are received by our boutique account."
+                : "Demo mode: no PayPal account configured — the purchase will be simulated locally.";
+
+            updatePayerUI();
+        }
+
+        // ---------- Initiate the hosted checkout ----------
+        async function startPaypalCheckout() {
+            const snap = currentSnapshot();
+            if (!snap) { showCheckoutError("Your selection is empty."); return; }
+            // Require a valid payer email before any real redirect
+            if ((PAYPAL_MERCHANT_EMAIL || PAYPAL_CLIENT_ID) && !payerEmailValid) {
+                updatePayerUI();
+                payerEmail.focus();
+                return;
+            }
+            hideCheckoutError();
+            payBtn.disabled = true;
+            payBtn.textContent = "Preparing…";
+
+            // 1) Classic hosted flow — needs only the merchant email above.
+            //    The customer is redirected to PayPal's secure page to log in
+            //    and pay; all funds are sent to PAYPAL_MERCHANT_EMAIL.
+            if (PAYPAL_MERCHANT_EMAIL) {
+                startClassicHostedCheckout(snap);
+                return;
+            }
+
+            // 2) Modern Orders API — needs a Client ID.
+            if (PAYPAL_CLIENT_ID) {
+                try {
+                    const paypal = await loadPaypalSdk();
+                    const base = location.origin + location.pathname;
+                    const { id } = await paypal.orders.create({
+                        intent: PAYPAL_INTENT,
+                        purchase_units: [{
+                            amount: { value: snap.total.toFixed(2), currency_code: PAYPAL_CURRENCY },
+                            description: "Trevor and Holley's Boutique",
+                            items: snap.items.map(it => ({
+                                name: it.name,
+                                quantity: 1,
+                                unit_amount: it.price.toFixed(2)
+                            }))
+                        }],
+                        application_context: {
+                            brand_name: "Trevor and Holley's Boutique",
+                            user_action: "PAY_NOW",
+                            return_url: base + "?paypal=return",
+                            cancel_url: base + "?paypal=cancel"
+                        }
+                    });
+                    sessionStorage.setItem("pp_token", id);
+                    sessionStorage.setItem("pp_flow", "sdk");
+                    ppNote.textContent = "Redirecting to PayPal…";
+                    // Hand off to PayPal's hosted, secure checkout page
+                    window.location.assign("https://www.paypal.com/checkoutnow?token=" + encodeURIComponent(id));
+                } catch (err) {
+                    const msg = (err && err.message) ? err.message : "Something went wrong while preparing checkout.";
+                    console.error("[checkout]", err);
+                    showCheckoutError(msg);
+                }
+                return;
+            }
+
+            // 3) Demo mode — nothing configured, simulate the purchase locally.
+            ppNote.textContent = "Demo mode: simulating secure PayPal payment…";
+            await new Promise(r => setTimeout(r, 1400));
+            finishPurchase("DEMO-" + Date.now().toString(36).toUpperCase(), snap);
+        }
+
+        // ---------- Classic hosted checkout (merchant-email driven) ----------
+        // Redirects the customer to PayPal's secure hosted page where they log
+        // in / enter a card. Every charge is received by PAYPAL_MERCHANT_EMAIL.
+        function startClassicHostedCheckout(snap) {
+            const base = location.origin + location.pathname;
+            const orderRef = "BOU-" + Date.now().toString(36).toUpperCase();
+            sessionStorage.setItem("pp_flow", "classic");
+            sessionStorage.setItem("pp_ref", orderRef);
+
+            const form = document.createElement("form");
+            form.method = "post";
+            form.action = "https://www.paypal.com/cgi-bin/webscr";
+
+            const add = (name, value) => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            };
+
+            add("cmd", "_cart");
+            add("business", PAYPAL_MERCHANT_EMAIL);   // ← receiving merchant account
+            if (payerEmailValue) add("payer_email", payerEmailValue); // ← payer's own account
+            add("currency_code", PAYPAL_CURRENCY);
+            add("custom", orderRef);                  // echoed back on return
+            add("no_shipping", "1");
+            add("return", base + "?paypal=return");
+            add("cancel_return", base + "?paypal=cancel");
+
+            snap.items.forEach((it, i) => {
+                const n = i + 1;
+                add("item_name" + n, it.name);
+                add("amount" + n, it.price.toFixed(2));
+                add("quantity" + n, 1);
+            });
+
+            document.body.appendChild(form);
+            ppNote.textContent = "Redirecting to PayPal's secure payment page…";
+            setTimeout(() => form.submit(), 250);
+        }
+
+        // ---------- Thank-you rendering ----------
+        function finishPurchase(orderRef, snap) {
+            thanksRef.textContent = "Reference · " + orderRef;
+            thanksSummary.innerHTML = orderSummaryHTML(snap.items, snap.total);
+            clearSnapshot();
+            // Clear the boutique selection after a successful purchase
+            selected.clear();
+            document.querySelectorAll(".card.selected").forEach((c) => {
+                c.classList.remove("selected");
+                c.setAttribute("aria-pressed", "false");
+            });
+            updateSummary();
+            switchView("thanks");
+        }
+
+        // ---------- Return / cancel handling (after PayPal redirect) ----------
+        function handlePaypalReturn() {
+            const params = new URLSearchParams(location.search);
+            const snap = readSnapshot();
+            const flow = sessionStorage.getItem("pp_flow") || (params.get("token") ? "sdk" : "classic");
+            const orderRef = params.get("custom")
+                || sessionStorage.getItem("pp_ref")
+                || ("REF-" + Date.now().toString(36).toUpperCase());
+
+            // Clean the query string from the address bar
+            history.replaceState(null, "", location.pathname);
+
+            // No order details survived — surface a graceful error.
+            if (!snap || !snap.items || !snap.items.length) {
+                showCheckoutError("We couldn't locate your order details. Please try again.");
+                switchView("cart");
+                return;
+            }
+
+            // Modern Orders API: verify + capture the order on return.
+            if (flow === "sdk") {
+                const token = sessionStorage.getItem("pp_token") || params.get("token");
+                if (!token) {
+                    showCheckoutError("The payment session could not be verified. Please try again.");
+                    switchView("checkout");
+                    return;
+                }
+                loadPaypalSdk().then((paypal) => paypal.orders.capture({ id: token })).then((order) => {
+                    const status = order && order.status;
+                    if (status === "COMPLETED") {
+                        clearSnapshot();
+                        finishPurchase(order.id, snap);
+                    } else {
+                        showCheckoutError("The payment could not be completed (status: " + (status || "unknown") + "). Please try again.");
+                        switchView("checkout");
+                    }
+                }).catch((err) => {
+                    console.error("[paypal return]", err);
+                    showCheckoutError("A payment error occurred. No charge was made — please try again.");
+                    switchView("checkout");
+                });
+                return;
+            }
+
+            // Classic hosted + demo: the customer returned from PayPal's secure
+            // page. Present confirmation gracefully. (For the classic flow, final
+            // payment verification should be confirmed server-side via PayPal
+            // IPN/notifications using the "custom" reference.)
+            clearSnapshot();
+            finishPurchase(orderRef, snap);
+        }
+
+        function handlePaypalCancel() {
+            history.replaceState(null, "", location.pathname);
+            sessionStorage.removeItem("pp_flow");
+            sessionStorage.removeItem("pp_ref");
+            switchView("checkout");
+            showCheckoutError("The payment was cancelled. You returned safely — your selection is intact.");
+        }
+
+        function handlePaypalQueryParams() {
+            const params = new URLSearchParams(location.search);
+            const action = params.get("paypal");
+            if (action === "return") handlePaypalReturn();
+            else if (action === "cancel") handlePaypalCancel();
+            else if (location.search) history.replaceState(null, "", location.pathname);
+        }
+
+        // ---------- Wire up checkout / thanks / fallback overlay ----------
+        payBtn.addEventListener("click", startPaypalCheckout);
+        checkoutBackBtn.addEventListener("click", () => switchView("cart"));
+
+        thanksReturnBtn.addEventListener("click", () => switchView("boutique"));
+
+        // Fallback confirm overlay (kept for graceful degradation)
+        confirmReturnBtn.addEventListener("click", () => {
+            confirmOverlay.classList.remove("visible");
+            selected.clear();
+            document.querySelectorAll(".card.selected").forEach((c) => {
+                c.classList.remove("selected");
+                c.setAttribute("aria-pressed", "false");
+            });
+            updateSummary();
+            setTimeout(() => switchView("boutique"), 300);
+        });
+
+        // ---------- Run PayPal return/cancel handling on load ----------
+        handlePaypalQueryParams();
+
+        // ---------- Cart FAB ----------
+        cartFab.addEventListener("click", () => {
+            switchView("cart");
+        });
+
+        // ---------- Back button ----------
+        backBtn.addEventListener("click", () => {
+            switchView("boutique");
+        });
+
+        // ---------- Clear selection (existing) ----------
+        clearBtn.addEventListener("click", () => {
+            selected.clear();
+            document.querySelectorAll(".card.selected").forEach((c) => {
+                c.classList.remove("selected");
+                c.setAttribute("aria-pressed", "false");
+            });
+            updateSummary();
+        });
+
+        // ---------- Keyboard: Escape backs out of views ----------
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                if (confirmOverlay.classList.contains("visible")) {
+                    confirmOverlay.classList.remove("visible");
+                } else if (currentView === "checkout") {
+                    switchView("cart");
+                } else if (currentView === "cart") {
+                    switchView("boutique");
+                }
+            }
+        });
+    </script>
+</body>
+</html>
