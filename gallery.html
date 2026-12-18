@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #000000;
+            --gold: #FFD700;
+            --gold-bright: #FFF3B0;
+            --gold-dim: #B8960C;
+            --gold-deep: #8A6F08;
+            --gold-glow: rgba(255, 215, 0, 0.35);
+            --gold-glow-strong: rgba(255, 215, 0, 0.6);
+            --card-bg: #0A0A0A;
+            --view-transition: 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--black);
+            background-image:
+                linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.82)),
+                url('Unknown.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: var(--gold);
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            min-height: 100vh;
+            padding-bottom: 60px;
+            overflow-x: hidden;
+        }
+
+        /* ---------- Top-left Gallery nav button (matches index.html .gallery-btn) ---------- */
+
+        .gallery-btn {
+            position: fixed;
+            top: 22px;
+            left: 26px;
+            z-index: 60;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: linear-gradient(160deg, #141002, #000);
+            border: 1px solid var(--gold-deep);
+            border-radius: 999px;
+            padding: 10px 18px;
+            text-decoration: none;
+            box-shadow: 0 0 14px var(--gold-glow), 0 4px 16px rgba(0,0,0,0.8);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease, transform 0.25s ease;
+        }
+
+        .gallery-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--gold);
+            filter: drop-shadow(0 0 5px var(--gold-glow));
+        }
+
+        .gallery-btn:hover {
+            color: #FFF3B0;
+            border-color: var(--gold);
+            box-shadow: 0 0 22px var(--gold-glow-strong), 0 6px 20px rgba(0,0,0,0.9);
+            transform: translateY(-2px);
+        }
+
+        .gallery-btn:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        .gallery-btn.current {
+            pointer-events: none;
+            opacity: 0.55;
+        }
+
+        /* ---------- Top-right Tattoos nav button (matches index.html .tattoos-btn) ---------- */
+
+        .tattoos-btn {
+            position: fixed;
+            top: 22px;
+            right: 26px;
+            z-index: 60;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: linear-gradient(160deg, #141002, #000);
+            border: 1px solid var(--gold-deep);
+            border-radius: 999px;
+            padding: 10px 18px;
+            text-decoration: none;
+            box-shadow: 0 0 14px var(--gold-glow), 0 4px 16px rgba(0,0,0,0.8);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease, transform 0.25s ease;
+        }
+
+        .tattoos-btn svg {
+            width: 17px;
+            height: 17px;
+            stroke: var(--gold);
+            filter: drop-shadow(0 0 5px var(--gold-glow));
+        }
+
+        .tattoos-btn:hover {
+            color: #FFF3B0;
+            border-color: var(--gold);
+            box-shadow: 0 0 22px var(--gold-glow-strong), 0 6px 20px rgba(0,0,0,0.9);
+            transform: translateY(-2px);
+        }
+
+        .tattoos-btn:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        /* ---------- Masthead / Title ---------- */
+
+        .masthead {
+            text-align: center;
+            padding: 80px 20px 24px;
+        }
+
+        .masthead h1 {
+            font-family: 'Cinzel', 'Times New Roman', serif;
+            font-weight: 900;
+            font-size: clamp(2.2rem, 7vw, 4.4rem);
+            letter-spacing: 0.1em;
+            line-height: 1.1;
+            text-transform: uppercase;
+
+            background: linear-gradient(
+                180deg,
+                #FFF3B0 0%,
+                #FFD700 28%,
+                #B8860B 52%,
+                #FFD700 70%,
+                #FFF6C9 88%,
+                #9A7B0A 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: var(--gold); /* fallback */
+
+            filter: drop-shadow(0 2px 0 rgba(138, 111, 8, 0.85))
+                    drop-shadow(0 4px 12px var(--gold-glow))
+                    drop-shadow(0 0 28px var(--gold-glow));
+        }
+
+        .masthead .tagline {
+            margin-top: 18px;
+            font-size: clamp(1rem, 2.4vw, 1.35rem);
+            font-style: italic;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--gold);
+            text-shadow: 0 0 12px var(--gold-glow);
+        }
+
+        .divider {
+            width: min(320px, 60%);
+            height: 1px;
+            margin: 34px auto 0;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        /* ---------- Layout container ---------- */
+
+        .gallery-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .gallery-back {
+            padding-top: 40px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            background: transparent;
+            border: 1px solid var(--gold-deep);
+            border-radius: 999px;
+            padding: 10px 22px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, color 0.25s ease;
+        }
+
+        .back-btn:hover {
+            color: var(--gold-bright);
+            border-color: var(--gold);
+            box-shadow: 0 0 16px var(--gold-glow);
+            transform: translateX(-4px);
+        }
+
+        .back-btn:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+        }
+
+        .back-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--gold);
+        }
+
+        /* ---------- Image grid ---------- */
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 28px;
+            margin-top: 50px;
+        }
+
+        .gallery-item {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--gold-deep);
+            border-radius: 10px;
+            padding: 16px;
+            transition:
+                transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.35s ease,
+                box-shadow 0.35s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 18px var(--gold-glow);
+        }
+
+        .gallery-item .image {
+            aspect-ratio: 3 / 4;
+            width: 100%;
+            border-radius: 6px;
+            border: 1px solid var(--gold-deep);
+            background: #050505;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .gallery-item:hover .image {
+            border-color: var(--gold);
+            box-shadow: inset 0 0 24px var(--gold-glow);
+        }
+
+        .gallery-item .image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-item .name {
+            margin-top: 16px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--gold);
+            text-align: center;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.25);
+        }
+
+        /* ---------- Footer ---------- */
+
+        .dot-footer {
+            text-align: center;
+            padding: 60px 20px 20px;
+        }
+
+        .dot-footer a {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            text-decoration: none;
+            display: inline-block;
+            text-shadow: 0 0 14px var(--gold-glow);
+            transition: color 0.3s ease, text-shadow 0.3s ease, letter-spacing 0.3s ease, transform 0.3s ease;
+        }
+
+        .dot-footer a:hover {
+            color: #FFF3B0;
+            letter-spacing: 0.38em;
+            transform: scale(1.06);
+            text-shadow: 0 0 22px var(--gold-glow-strong), 0 0 44px var(--gold-glow);
+        }
+
+        .dot-footer a:focus-visible {
+            outline: 1px solid var(--gold);
+            outline-offset: 6px;
+            border-radius: 2px;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 560px) {
+            .gallery-main {
+                padding: 0 18px;
+            }
+            .tattoos-btn {
+                top: 14px;
+                right: 14px;
+                padding: 8px 14px;
+                font-size: 0.7rem;
+            }
+            .gallery-btn {
+                top: 14px;
+                left: 14px;
+                padding: 8px 14px;
+                font-size: 0.85rem;
+            }
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 18px;
+            }
+            .masthead {
+                padding-top: 76px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a class="gallery-btn current" href="gallery.html" aria-label="Gallery" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5 H20 V19 H4 Z M4 15 L9 10 L13 14 L16 11 L20 15 M8 8.5 A1.2 1.2 0 1 1 8.01 8.5"/>
+        </svg>
+        Gallery
+    </a>
+    <a class="tattoos-btn" href="tattoos.html" aria-label="Tattoo pricing menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2 C12 2 5 8 5 13.5 C5 17.6 8.1 20.5 12 20.5 C15.9 20.5 19 17.6 19 13.5 C19 8 12 2 12 2 Z"/>
+            <path d="M12 20.5 L12 22.5"/>
+        </svg>
+        Tattoos
+    </a>
+
+    <header class="masthead">
+        <h1>Gallery</h1>
+        <p class="tagline">Moments · Captured</p>
+        <div class="divider"></div>
+    </header>
+
+    <div class="gallery-main">
+        <div class="gallery-back">
+            <a class="back-btn" href="index.html" aria-label="Return to boutique">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6 L9 12 L15 18"/></svg>
+                Return to Boutique
+            </a>
+        </div>
+
+        <div class="gallery-grid">
+            <figure class="gallery-item">
+                <div class="image">
+                    <img src="../Woman.png" alt="Woman portrait" loading="lazy">
+                </div>
+                <figcaption class="name"></figcaption>
+            </figure>
+            <figure class="gallery-item">
+                <div class="image">
+                    <img src="../Cat.png" alt="Cat portrait" loading="lazy">
+                </div>
+                <figcaption class="name"></figcaption>
+            </figure>
+            <figure class="gallery-item">
+                <div class="image">
+                    <img src="../Cask.png" alt="Cask portrait" loading="lazy">
+                </div>
+                <figcaption class="name"></figcaption>
+            </figure>
+        </div>
+    </div>
+
+    <footer class="dot-footer">
+        <a href="https://dot.cards/tattooisttrev?e=ZGV2aWNILWhqbWxkeG9xbnlpbnJ6eWFmM2xsNWY0bW4tYy1i" target="_blank" rel="noopener noreferrer" aria-label="Contact us">Contact us</a>
+    </footer>
+</body>
+</html>
